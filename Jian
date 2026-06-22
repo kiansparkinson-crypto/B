@@ -1,0 +1,323 @@
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+--------------------------------------------------
+-- GUI
+--------------------------------------------------
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "KelsondreHub"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+--------------------------------------------------
+-- KEY SYSTEM
+--------------------------------------------------
+
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0,300,0,150)
+keyFrame.Position = UDim2.new(0.5,-150,0.5,-75)
+keyFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+keyFrame.Parent = gui
+
+local keyLabel = Instance.new("TextLabel")
+keyLabel.Size = UDim2.new(1,0,0,40)
+keyLabel.BackgroundTransparency = 1
+keyLabel.Text = "Enter Key"
+keyLabel.TextColor3 = Color3.new(1,1,1)
+keyLabel.Parent = keyFrame
+
+local keyBox = Instance.new("TextBox")
+keyBox.Size = UDim2.new(0.8,0,0,35)
+keyBox.Position = UDim2.new(0.1,0,0.35,0)
+keyBox.PlaceholderText = "Key"
+keyBox.Parent = keyFrame
+
+local submit = Instance.new("TextButton")
+submit.Size = UDim2.new(0.8,0,0,35)
+submit.Position = UDim2.new(0.1,0,0.65,0)
+submit.Text = "Submit"
+submit.Parent = keyFrame
+
+--------------------------------------------------
+-- MENU BUTTON
+--------------------------------------------------
+
+local menuButton = Instance.new("TextButton")
+menuButton.Size = UDim2.new(0,120,0,40)
+menuButton.Position = UDim2.new(0,10,0,10)
+menuButton.Text = "MENU"
+menuButton.Visible = false
+menuButton.BackgroundColor3 = Color3.fromRGB(255,215,0)
+menuButton.Parent = gui
+
+--------------------------------------------------
+-- MENU FRAME
+--------------------------------------------------
+
+local menuFrame = Instance.new("Frame")
+menuFrame.Size = UDim2.new(0,250,0,350)
+menuFrame.Position = UDim2.new(0,10,0,60)
+menuFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+menuFrame.Visible = false
+menuFrame.Parent = gui
+
+--------------------------------------------------
+-- TELEPORT TOGGLE
+--------------------------------------------------
+
+local teleportEnabled = true
+
+local tpButton = Instance.new("TextButton")
+tpButton.Size = UDim2.new(1,0,0,40)
+tpButton.Text = "Teleport: ON"
+tpButton.BackgroundColor3 = Color3.fromRGB(0,170,0)
+tpButton.Parent = menuFrame
+
+tpButton.MouseButton1Click:Connect(function()
+	teleportEnabled = not teleportEnabled
+
+	if teleportEnabled then
+		tpButton.Text = "Teleport: ON"
+		tpButton.BackgroundColor3 = Color3.fromRGB(0,170,0)
+	else
+		tpButton.Text = "Teleport: OFF"
+		tpButton.BackgroundColor3 = Color3.fromRGB(170,0,0)
+	end
+end)
+
+--------------------------------------------------
+-- PLAYER LIST
+--------------------------------------------------
+
+local scrolling = Instance.new("ScrollingFrame")
+scrolling.Size = UDim2.new(1,0,1,-40)
+scrolling.Position = UDim2.new(0,0,0,40)
+scrolling.CanvasSize = UDim2.new(0,0,0,0)
+scrolling.Parent = menuFrame
+
+local layout = Instance.new("UIListLayout")
+layout.Parent = scrolling
+
+local function teleportToPlayer(target)
+	if not teleportEnabled then
+		return
+	end
+
+	local myChar = player.Character
+	local targetChar = target.Character
+
+	if myChar and targetChar then
+		local myRoot = myChar:FindFirstChild("HumanoidRootPart")
+		local targetRoot = targetChar:FindFirstChild("HumanoidRootPart")
+
+		if myRoot and targetRoot then
+			myRoot.CFrame = targetRoot.CFrame + Vector3.new(3,0,0)
+		end
+	end
+end
+
+local function refreshPlayers()
+
+	for _,v in pairs(scrolling:GetChildren()) do
+		if v:IsA("TextButton") then
+			v:Destroy()
+		end
+	end
+
+	for _,plr in pairs(Players:GetPlayers()) do
+
+		if plr ~= player then
+
+			local button = Instance.new("TextButton")
+			button.Size = UDim2.new(1,-5,0,35)
+			button.Text = plr.Name
+			button.Parent = scrolling
+
+			button.MouseButton1Click:Connect(function()
+				teleportToPlayer(plr)
+			end)
+		end
+	end
+
+	task.wait()
+
+	scrolling.CanvasSize =
+		UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 10)
+end
+
+refreshPlayers()
+
+Players.PlayerAdded:Connect(refreshPlayers)
+Players.PlayerRemoving:Connect(refreshPlayers)
+
+--------------------------------------------------
+-- OPEN/CLOSE MENU
+--------------------------------------------------
+
+menuButton.MouseButton1Click:Connect(function()
+	menuFrame.Visible = not menuFrame.Visible
+end)
+
+--------------------------------------------------
+-- KEY CHECK
+--------------------------------------------------
+
+submit.MouseButton1Click:Connect(function()
+
+	if keyBox.Text == "67" then
+
+		keyFrame:Destroy()
+		menuButton.Visible = true
+
+	else
+
+		keyLabel.Text = "Wrong Key!"
+
+	end
+end) --------------------------------------------------
+-- TREE THEMED KEY SYSTEM
+--------------------------------------------------
+
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0,350,0,220)
+keyFrame.Position = UDim2.new(0.5,-175,0.5,-110)
+keyFrame.BackgroundColor3 = Color3.fromRGB(20,60,20)
+keyFrame.BorderSizePixel = 0
+keyFrame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,15)
+corner.Parent = keyFrame
+
+-- Title
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,50)
+title.BackgroundTransparency = 1
+title.Text = "🌳 Kelsondre Forest Access 🌳"
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(100,255,100)
+title.Parent = keyFrame
+
+-- Decorative Roots
+
+for i = 1,8 do
+	local root = Instance.new("Frame")
+	root.Size = UDim2.new(0,8,0,math.random(40,90))
+	root.Position = UDim2.new(0,(i*40),0,0)
+	root.BackgroundColor3 = Color3.fromRGB(90,45,15)
+	root.BorderSizePixel = 0
+	root.Parent = keyFrame
+
+	local rootCorner = Instance.new("UICorner")
+	rootCorner.CornerRadius = UDim.new(1,0)
+	rootCorner.Parent = root
+end
+
+-- Key Box
+
+local keyBox = Instance.new("TextBox")
+keyBox.Size = UDim2.new(0.8,0,0,40)
+keyBox.Position = UDim2.new(0.1,0,0.45,0)
+keyBox.PlaceholderText = "Enter Forest Key..."
+keyBox.Text = ""
+keyBox.Font = Enum.Font.Gotham
+keyBox.TextScaled = true
+keyBox.BackgroundColor3 = Color3.fromRGB(40,100,40)
+keyBox.TextColor3 = Color3.new(1,1,1)
+keyBox.Parent = keyFrame
+
+local keyCorner = Instance.new("UICorner")
+keyCorner.CornerRadius = UDim.new(0,10)
+keyCorner.Parent = keyBox
+
+-- Submit Button
+
+local submitButton = Instance.new("TextButton")
+submitButton.Size = UDim2.new(0.8,0,0,45)
+submitButton.Position = UDim2.new(0.1,0,0.72,0)
+submitButton.Text = "🍃 ENTER FOREST 🍃"
+submitButton.Font = Enum.Font.GothamBold
+submitButton.TextScaled = true
+submitButton.BackgroundColor3 = Color3.fromRGB(50,180,50)
+submitButton.TextColor3 = Color3.new(1,1,1)
+submitButton.Parent = keyFrame
+
+local submitCorner = Instance.new("UICorner")
+submitCorner.CornerRadius = UDim.new(0,10)
+submitCorner.Parent = submitButton
+
+--------------------------------------------------
+-- KEY CHECK
+--------------------------------------------------
+
+submitButton.MouseButton1Click:Connect(function()
+
+	if keyBox.Text == "67" then
+
+		keyFrame:Destroy()
+		menuButton.Visible = true
+
+	else
+
+		title.Text = "❌ Wrong Forest Key ❌"
+
+		task.wait(2)
+
+		title.Text = "🌳 Kelsondre Forest Access 🌳"
+
+	end
+end) local player = game.Players.LocalPlayer
+
+local autoButton = Instance.new("TextButton")
+autoButton.Size = UDim2.new(0,120,0,40)
+autoButton.Position = UDim2.new(0,250,0,10)
+autoButton.Text = "AUTO"
+autoButton.Parent = gui
+
+local flingButton
+
+autoButton.MouseButton1Click:Connect(function()
+	if flingButton then return end
+
+	flingButton = Instance.new("TextButton")
+	flingButton.Size = UDim2.new(0,120,0,40)
+	flingButton.Position = UDim2.new(0,250,0,60)
+	flingButton.Text = "DASH"
+	flingButton.Parent = gui
+
+	flingButton.MouseButton1Click:Connect(function()
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+
+		if root then
+			root.AssemblyLinearVelocity =
+				root.CFrame.LookVector * 59
+		end
+	end)
+end) local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+mouse.Button1Down:Connect(function()
+	local target = mouse.Target
+	if target and target.Parent then
+		local humanoid = target.Parent:FindFirstChild("Humanoid")
+		if humanoid and humanoid.Parent ~= player.Character then
+			local rootPart = humanoid.Parent:FindFirstChild("HumanoidRootPart")
+			local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			
+			if rootPart and myRoot then
+				-- Flinging physics
+				local force = (rootPart.Position - myRoot.Position).Unit * 5000
+				rootPart:ApplyImpulse(force)
+			end
+		end
+	end
+end)
